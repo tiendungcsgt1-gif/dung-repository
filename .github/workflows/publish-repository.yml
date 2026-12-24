@@ -1,4 +1,4 @@
-name: Publish Sileo APT repository
+name: Publish TIENDUNG Sileo APT repository
 
 on:
   push:
@@ -35,13 +35,13 @@ jobs:
 
           release="docs/dists/stable/Release"
           cat > "${release}" <<'EOF'
-          Origin: Dung Repository
-          Label: Dung Repository
+          Origin: TIENDUNG
+          Label: TIENDUNG
           Suite: stable
           Codename: stable
           Architectures: iphoneos-arm64 iphoneos-arm
           Components: main
-          Description: Personal Sileo APT repository
+          Description: TIENDUNG Sileo APT repository
           SHA256:
           EOF
 
