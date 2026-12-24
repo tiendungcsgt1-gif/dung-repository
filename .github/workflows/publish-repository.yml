@@ -65,6 +65,25 @@ jobs:
             printf ' %s %s %s\n' "${hash}" "${size}" "${file}" >> "${release}"
           done
 
+          # Flat repository indexes for clients requesting /Release and /Packages.
+          cp docs/dists/stable/main/binary-iphoneos-arm64/Packages docs/Packages
+          gzip -n -9 -c docs/Packages > docs/Packages.gz
+          cat > docs/Release <<'EOF'
+          Origin: TIENDUNG
+          Label: TIENDUNG
+          Suite: stable
+          Codename: stable
+          Architectures: iphoneos-arm64
+          Components: .
+          Description: TIENDUNG Sileo APT repository
+          SHA256:
+          EOF
+          for file in Packages Packages.gz; do
+            hash=$(sha256sum "docs/${file}" | awk '{print $1}')
+            size=$(wc -c < "docs/${file}" | tr -d ' ')
+            printf ' %s %s %s\n' "${hash}" "${size}" "${file}" >> docs/Release
+          done
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
