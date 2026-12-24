@@ -50,7 +50,9 @@ jobs:
             main/binary-iphoneos-arm64/Packages.gz \
             main/binary-iphoneos-arm/Packages \
             main/binary-iphoneos-arm/Packages.gz; do
-            (cd docs/dists/stable && sha256sum "${file}" | awk '{print " " $1 " " $2 " " $3}') >> "${release}"
+            hash=$(sha256sum "docs/dists/stable/${file}" | awk '{print $1}')
+            size=$(wc -c < "docs/dists/stable/${file}" | tr -d ' ')
+            printf ' %s %s %s\n' "${hash}" "${size}" "${file}" >> "${release}"
           done
 
       - name: Configure Pages
