@@ -21,15 +21,25 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Build empty APT indexes
+      - name: Build APT indexes from uploaded DEB packages
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p docs/dists/stable/main/binary-iphoneos-arm64
-          mkdir -p docs/dists/stable/main/binary-iphoneos-arm
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev
+          mkdir -p docs/debs docs/dists/stable/main/binary-iphoneos-arm64 docs/dists/stable/main/binary-iphoneos-arm
+
+          if compgen -G "debs/*.deb" > /dev/null; then
+            cp debs/*.deb docs/debs/
+          fi
+
           for arch in iphoneos-arm64 iphoneos-arm; do
             package_dir="docs/dists/stable/main/binary-${arch}"
-            : > "${package_dir}/Packages"
+            if compgen -G "debs/*.deb" > /dev/null; then
+              dpkg-scanpackages --arch "${arch}" debs /dev/null > "${package_dir}/Packages"
+            else
+              : > "${package_dir}/Packages"
+            fi
             gzip -n -9 -c "${package_dir}/Packages" > "${package_dir}/Packages.gz"
           done
 
