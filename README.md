@@ -1,27 +1,23 @@
-# Dung Repository
+# TIENDUNG
 
-Kho APT dành cho Sileo, được xuất bản bằng GitHub Pages.
+Kho lưu trữ APT dành cho Sileo.
 
-## Trạng thái
+## Thông tin nguồn
 
-Nguồn hiện đã có bộ khung APT và chưa chứa gói tweak. Gói `.deb` sẽ được bổ sung sau.
-
-## Địa chỉ nguồn Sileo
-
-Sau khi bật GitHub Pages và workflow triển khai thành công:
-
-`https://tiendungcsgt1-gif.github.io/Dung-Repository/`
+- Tên hiển thị trong Sileo: **TIENDUNG**
+- Địa chỉ nguồn: https://tiendungcsgt1-gif.github.io/Dung-Repository/
+- Trạng thái: Đã khởi tạo kho; hiện chưa có gói tweak.
 
 ## Cấu trúc
 
-- `docs/dists/stable/`: metadata APT.
-- `debs/`: nơi lưu các gói tweak (sẽ bổ sung sau).
+- `docs/dists/stable/`: metadata APT được tạo tự động.
+- `debs/`: nơi bổ sung các gói tweak `.deb` trong tương lai.
 - `.github/workflows/publish-repository.yml`: tự động tạo metadata và xuất bản GitHub Pages.
 
-## Lưu ý
+## Kiến trúc
 
-Repository khai báo hai kiến trúc APT phổ biến:
+Kho khai báo:
 - Rootless: `iphoneos-arm64`
 - Rootful: `iphoneos-arm`
 
-Chỉ cài gói .deb phù hợp với môi trường jailbreak và thiết bị.
+Chỉ cài các gói tương thích với môi trường jailbreak và thiết bị. Khi thêm gói `.deb`, cần bảo đảm control metadata và kiến trúc của gói chính xác.
