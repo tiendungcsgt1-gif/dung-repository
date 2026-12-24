@@ -1,0 +1,73 @@
+name: Publish Sileo APT repository
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build empty APT indexes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p docs/dists/stable/main/binary-iphoneos-arm64
+          mkdir -p docs/dists/stable/main/binary-iphoneos-arm
+          for arch in iphoneos-arm64 iphoneos-arm; do
+            package_dir="docs/dists/stable/main/binary-${arch}"
+            : > "${package_dir}/Packages"
+            gzip -n -9 -c "${package_dir}/Packages" > "${package_dir}/Packages.gz"
+          done
+
+          release="docs/dists/stable/Release"
+          cat > "${release}" <<'EOF'
+          Origin: Dung Repository
+          Label: Dung Repository
+          Suite: stable
+          Codename: stable
+          Architectures: iphoneos-arm64 iphoneos-arm
+          Components: main
+          Description: Personal Sileo APT repository
+          SHA256:
+          EOF
+
+          for file in \
+            main/binary-iphoneos-arm64/Packages \
+            main/binary-iphoneos-arm64/Packages.gz \
+            main/binary-iphoneos-arm/Packages \
+            main/binary-iphoneos-arm/Packages.gz; do
+            (cd docs/dists/stable && sha256sum "${file}" | awk '{print " " $1 " " $2 " " $3}') >> "${release}"
+          done
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
